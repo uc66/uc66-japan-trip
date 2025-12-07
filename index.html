@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Untitled</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>2025 東北手帳 Share 🔗</title>
+    <style>
+        :root {
+            --primary: #0A84FF; --bg: #F2F2F7; --card: #FFFFFF; --text: #000000;
+            --gray: #8E8E93; --danger: #FF3B30; --success: #34C759;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg); margin: 0; padding: 0; padding-bottom: 120px;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .header {
+            background: rgba(255,255,255,0.95); backdrop-filter: blur(10px);
+            position: sticky; top: 0; z-index: 100; padding-top: env(safe-area-inset-top);
+            border-bottom: 1px solid #E5E5EA;
+        }
+        .title-area { padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; }
+        .title-area h1 { margin: 0; font-size: 20px; }
+        .title-area p { margin: 4px 0 0; color: var(--gray); font-size: 12px; }
+        
+        /* 按鈕群組 */
+        .header-btns { display: flex; gap: 8px; }
+        .action-btn { font-size: 12px; padding: 6px 10px; border-radius: 12px; border: none; font-weight: 600; cursor: pointer; }
+        .btn-share { background: #E3F2FD; color: var(--primary); }
+        .btn-reset { background: #FFF0F0; color: var(--danger); }
+
+        .tabs { display: flex; overflow-x: auto; padding: 0 15px 15px; scrollbar-width: none; align-items: center; }
+        .tabs::-webkit-scrollbar { display: none; }
+        .tab-btn {
+            background: #E5E5EA; color: var(--gray); border: none; padding: 8px 16px;
+            border-radius: 20px; margin-right: 10px; font-size: 14px; font-weight: 600; white-space: nowrap; transition: 0.3s; flex-shrink: 0;
+        }
+        .tab-btn.active { background: var(--primary); color: white; box-shadow: 0 4px 10px rgba(10, 132, 255, 0.3); }
+        .add-day-btn {
+            background: white; border: 1px dashed var(--gray); color: var(--gray);
+            width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; flex-shrink: 0;
+        }
+
+        .content { padding: 20px; max-width: 600px; margin: 0 auto; }
+        .day-view { display: none; animation: fadeIn 0.3s; }
+        .day-view.active { display: block; }
+
+        .card {
+            background: var(--card); border-radius: 16px; padding: 18px; margin-bottom: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04); position: relative; cursor: pointer; transition: transform 0.1s;
+        }
+        .card:active { transform: scale(0.98); }
+        .card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: #D1D1D6; }
+        .card.flight::before { background: #30D158; } .card.hotel::before { background: #5E5CE6; }
+        .card.spot::before { background: #FF9F0A; } .card.alert::before { background: #FF453A; } .card.custom::before { background: #0A84FF; }
+
+        .row { display: flex; align-items: baseline; margin-bottom: 6px; }
+        .time { font-size: 18px; font-weight: 800; color: var(--primary); width: 60px; flex-shrink: 0; }
+        .card-title { font-size: 17px; font-weight: 700; color: var(--text); flex-grow: 1; }
+        .expand-icon { font-size: 12px; color: #C7C7CC; transition: transform 0.3s; }
+        .card.expanded .expand-icon { transform: rotate(180deg); }
+        .desc { font-size: 14px; color: #666; line-height: 1.5; margin-left: 60px; }
+
+        .note-area { margin-top: 15px; margin-left: 60px; display: none; animation: fadeIn 0.3s; }
+        .card.expanded .note-area { display: block; }
+        textarea { width: 90%; height: 60px; border: 1px solid #E5E5EA; border-radius: 8px; padding: 10px; font-size: 14px; background-color: #FAFAFA; resize: none; outline: none; display: block; }
+        .card-footer { margin-top: 10px; display: flex; justify-content: space-between; align-items: center; }
+        .btn-delete { font-size: 12px; color: var(--danger); background: #FFF0F0; border: none; padding: 6px 12px; border-radius: 8px; }
+        
+        .link-preview { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 8px; }
+        .link-btn { display: inline-flex; align-items: center; background: #E3F2FD; color: #007AFF; padding: 6px 12px; border-radius: 8px; text-decoration: none; font-size: 12px; font-weight: 600; }
+        
+        .add-item-btn { width: 100%; padding: 15px; background: transparent; border: 2px dashed #C7C7CC; color: #8E8E93; border-radius: 16px; font-size: 16px; font-weight: 600; cursor: pointer; margin-bottom: 30px; display: flex; justify-content: center; align-items: center; }
+
+        /* Modal 一般樣式 */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; display: none; justify-content: center; align-items: center; }
+        .modal { background: white; width: 85%; max-width: 320px; padding: 20px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+        .form-group { margin-bottom: 15px; }
+        .form-control { width: 100%; padding: 10px; border: 1px solid #E5E5EA; border-radius: 8px; box-sizing: border-box; font-size: 16px; }
+        .btn-group { display: flex; gap: 10px; margin-top: 20px; }
+        .btn { flex: 1; padding: 12px; border: none; border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer; }
+        .btn-cancel { background: #E5E5EA; color: #333; }
+        .btn-save { background: var(--primary); color: white; }
+
+        /* 分享專用 Modal 樣式 */
+        .share-textarea { width: 100%; height: 100px; font-family: monospace; font-size: 12px; color: #333; border: 1px solid #E5E5EA; padding: 10px; border-radius: 8px; resize: none; box-sizing: border-box; }
+        .share-tabs { display: flex; margin-bottom: 15px; border-bottom: 1px solid #E5E5EA; }
+        .share-tab { flex: 1; text-align: center; padding: 10px; cursor: pointer; font-weight: 600; color: #8E8E93; }
+        .share-tab.active { color: var(--primary); border-bottom: 2px solid var(--primary); }
+
+        .fab { position: fixed; bottom: 30px; right: 25px; width: 56px; height: 56px; background: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 5px 15px rgba(10, 132, 255, 0.4); color: white; font-size: 24px; text-decoration: none; z-index: 200; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="title-area">
+            <div>
+                <h1>東北手帳 Share 🔗</h1>
+                <p>可匯出與朋友共享行程</p>
+            </div>
+            <div class="header-btns">
+                <button class="action-btn btn-share" onclick="openShareModal()">📤 分享/匯入</button>
+                <button class="action-btn btn-reset" onclick="resetAll()">🗑️ 重置</button>
+            </div>
+        </div>
+        <div class="tabs" id="tabs-container"></div>
+    </div>
+
+    <div class="content" id="content-area"></div>
+
+    <div class="modal-overlay" id="addModal">
+        <div class="modal">
+            <h2 style="margin-top:0; text-align:center;">➕ 新增行程</h2>
+            <div class="form-group"><label>時間</label><input type="time" id="newTime" class="form-control" value="12:00"></div>
+            <div class="form-group"><label>標題</label><input type="text" id="newTitle" class="form-control" placeholder="例如：吃拉麵"></div>
+            <div class="form-group"><label>備註</label><input type="text" id="newDesc" class="form-control" placeholder="例如：店名..."></div>
+            <div class="form-group">
+                <label>類型</label>
+                <select id="newType" class="form-control">
+                    <option value="custom">一般 (藍色)</option>
+                    <option value="spot">景點 (橘色)</option>
+                    <option value="flight">交通 (綠色)</option>
+                    <option value="hotel">住宿 (紫色)</option>
+                    <option value="alert">提醒 (紅色)</option>
+                </select>
+            </div>
+            <div class="btn-group">
+                <button class="btn btn-cancel" onclick="closeModal('addModal')">取消</button>
+                <button class="btn btn-save" onclick="saveNewItem()">儲存</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="shareModal">
+        <div class="modal">
+            <h2 style="margin-top:0; text-align:center;">🔗 資料同步</h2>
+            <div class="share-tabs">
+                <div class="share-tab active" id="tabExport" onclick="switchShareTab('export')">匯出</div>
+                <div class="share-tab" id="tabImport" onclick="switchShareTab('import')">匯入</div>
+            </div>
+            
+            <div id="viewExport">
+                <p style="font-size:13px; color:#666; margin-bottom:5px;">複製下方代碼傳給朋友：</p>
+                <textarea id="exportText" class="share-textarea" readonly onclick="this.select()"></textarea>
+                <div class="btn-group">
+                    <button class="btn btn-save" onclick="copyExportCode()">📋 複製代碼</button>
+                </div>
+            </div>
+
+            <div id="viewImport" style="display:none;">
+                <p style="font-size:13px; color:#666; margin-bottom:5px;">貼上朋友傳的代碼：</p>
+                <textarea id="importText" class="share-textarea" placeholder="在此貼上代碼..."></textarea>
+                <div class="btn-group">
+                    <button class="btn btn-save" style="background: #34C759;" onclick="executeImport()">📥 確認匯入</button>
+                </div>
+            </div>
+
+            <div class="btn-group" style="margin-top:10px;">
+                <button class="btn btn-cancel" onclick="closeModal('shareModal')">關閉</button>
+            </div>
+        </div>
+    </div>
+
+    <a href="https://www.google.com/maps" target="_blank" class="fab">🗺️</a>
+
+    <script>
+        const START_DATE_STR = "2025-01-14";
+        const defaultData = [
+            { day: 0, items: [{ id: 'd1-1', time: '18:10', title: '台灣出發 ✈️', type: 'alert', desc: 'TPE → KIX (21:40 抵達) 目標 1 小時出關' }, { id: 'd1-2', time: '23:00', title: '利木津巴士', type: 'flight', desc: 'KIX 1F 巴士站 → 神戶三宮' }, { id: 'd1-3', time: '00:15', title: '入住 the b kobe', type: 'hotel', desc: '洗澡睡覺，設好 06:20 鬧鐘' }] },
+            { day: 1, items: [{ id: 'd2-1', time: '06:20', title: '起床 Check-out', type: 'alert', desc: '搭 Port Liner → 神戶機場' }, { id: 'd2-2', time: '08:20', title: '飛往仙台 ✈️', type: 'flight', desc: '09:40 抵達，搭電車進市區' }, { id: 'd2-3', time: '11:00', title: '仙台市區', type: 'spot', desc: '寄放行李、逛街、牛舌午餐' }] },
+            { day: 2, items: [{ id: 'd3-1', time: '07:45', title: '仙台站集合 🚩', type: 'alert', desc: '一日團切勿遲到' }, { id: 'd3-2', time: '上午', title: '藏王樹冰 ❄️', type: 'spot', desc: '極凍警告！手套毛帽確認' }, { id: 'd3-3', time: '下午', title: '狐狸村 🦊', type: 'spot', desc: '手機掛繩注意' }] },
+            { day: 3, items: [{ id: 'd4-1', time: '09:00', title: '移動往天童', type: 'flight', desc: 'JR 仙山線 → 天童站' }, { id: 'd4-2', time: '15:00', title: '集合出發', type: 'alert', desc: '天童溫泉 Travelers Lounge' }, { id: 'd4-3', time: '16:30', title: '銀山溫泉 ✨', type: 'spot', desc: '大正浪漫街景、瓦斯燈' }] },
+            { day: 4, items: [{ id: 'd5-1', time: '白天', title: '最後巡禮', type: 'spot', desc: '伴手禮：萩之月、喜久福' }, { id: 'd5-2', time: '23:10', title: '巴士站報到', type: 'alert', desc: '宮交仙台高速巴士中心 40號' }, { id: 'd5-3', time: '23:40', title: '夜行巴士 🚌', type: 'flight', desc: '往新宿' }] },
+            { day: 5, items: [{ id: 'd6-1', time: '06:15', title: '抵達新宿', type: 'spot', desc: '新宿南口，旅程結束' }] }
+        ];
+
+        let allEvents = [];
+        let currentDay = 0;
+
+        window.onload = function() {
+            loadData();
+            renderInterface();
+            autoJumpToToday();
+        };
+
+        function getDateString(dayIndex) {
+            const date = new Date(START_DATE_STR);
+            date.setDate(date.getDate() + dayIndex);
+            return `${date.getMonth() + 1}/${date.getDate()}`;
+        }
+
+        function renderInterface() {
+            const tabsContainer = document.getElementById('tabs-container');
+            const contentContainer = document.getElementById('content-area');
+            tabsContainer.innerHTML = ''; contentContainer.innerHTML = '';
+
+            allEvents.forEach((dayData, index) => {
+                const btn = document.createElement('button');
+                btn.className = `tab-btn ${index === currentDay ? 'active' : ''}`;
+                btn.innerText = getDateString(index);
+                btn.onclick = () => switchDay(index);
+                tabsContainer.appendChild(btn);
+            });
+
+            const addDayBtn = document.createElement('button');
+            addDayBtn.className = 'add-day-btn';
+            addDayBtn.innerText = '+';
+            addDayBtn.onclick = addNewDay;
+            tabsContainer.appendChild(addDayBtn);
+
+            allEvents.forEach((dayData, index) => {
+                const dayDiv = document.createElement('div');
+                dayDiv.className = `day-view ${index === currentDay ? 'active' : ''}`;
+                
+                dayData.items.forEach(item => {
+                    dayDiv.appendChild(createCardHTML(item));
+                });
+
+                const addBtn = document.createElement('div');
+                addBtn.className = 'add-item-btn';
+                addBtn.innerHTML = '➕ 新增行程';
+                addBtn.onclick = () => openAddModal(index);
+                dayDiv.appendChild(addBtn);
+                contentContainer.appendChild(dayDiv);
+            });
+            loadNotes();
+        }
+
+        function createCardHTML(item) {
+            const card = document.createElement('div');
+            card.className = `card ${item.type}`;
+            card.id = item.id;
+            card.onclick = (e) => toggleCard(item.id, e);
+            card.innerHTML = `
+                <div class="row">
+                    <span class="time">${item.time}</span>
+                    <span class="card-title">${item.title}</span>
+                    <span class="expand-icon">▼</span>
+                </div>
+                <div class="desc">${item.desc}</div>
+                <div class="note-area" onclick="event.stopPropagation()">
+                    <textarea placeholder="筆記..." oninput="handleNoteInput('${item.id}', this)"></textarea>
+                    <div class="link-preview" id="links-${item.id}"></div>
+                    <div class="card-footer"><span></span><button class="btn-delete" onclick="deleteItem('${item.id}')">🗑️ 刪除</button></div>
+                </div>`;
+            return card;
+        }
+
+        function switchDay(index) { currentDay = index; renderInterface(); window.scrollTo(0, 0); }
+        function toggleCard(id, e) { if(['TEXTAREA','BUTTON','A'].includes(e.target.tagName)) return; document.getElementById(id).classList.toggle('expanded'); }
+        function addNewDay() { allEvents.push({ day: allEvents.length, items: [] }); saveData(); switchDay(allEvents.length - 1); }
+        function deleteItem(itemId) { if(!confirm('確定刪除？')) return; allEvents.forEach(d => d.items = d.items.filter(i => i.id !== itemId)); localStorage.removeItem('note_'+itemId); saveData(); renderInterface(); }
+
+        // 資料儲存與載入 (合併 LocalStorage)
+        function saveData() { localStorage.setItem('trip_data_v4', JSON.stringify(allEvents)); }
+        function loadData() {
+            const saved = localStorage.getItem('trip_data_v4');
+            if (saved) allEvents = JSON.parse(saved);
+            else allEvents = JSON.parse(JSON.stringify(defaultData));
+        }
+
+        // 筆記系統
+        function loadNotes() {
+            document.querySelectorAll('textarea').forEach(area => {
+                const id = area.closest('.card').id;
+                const note = localStorage.getItem('note_' + id);
+                if(note) { area.value = note; detectLinks(id, note); }
+            });
+        }
+        function handleNoteInput(id, area) {
+            localStorage.setItem('note_' + id, area.value);
+            detectLinks(id, area.value);
+        }
+        function detectLinks(id, content) {
+            const container = document.getElementById(`links-${id}`); container.innerHTML = '';
+            const matches = content.match(/(https?:\/\/[^\s]+)/g);
+            if(matches) matches.forEach(url => {
+                const a = document.createElement('a'); a.href = url; a.target = "_blank"; a.className = "link-btn";
+                a.innerHTML = `<span>${url.includes('maps')?'🗺️':'🔗'}</span> 開啟`;
+                a.onclick = e => e.stopPropagation(); container.appendChild(a);
+            });
+        }
+
+        // 新增行程 Modal
+        let addingDayIndex = 0;
+        function openAddModal(index) { addingDayIndex = index; document.getElementById('addModal').style.display = 'flex'; document.getElementById('newTitle').value = ''; document.getElementById('newDesc').value = ''; }
+        function saveNewItem() {
+            const time = document.getElementById('newTime').value;
+            const title = document.getElementById('newTitle').value;
+            if(!title) { alert('請輸入標題'); return; }
+            allEvents[addingDayIndex].items.push({ id: 'custom-'+Date.now(), time: time, title: title, desc: document.getElementById('newDesc').value, type: document.getElementById('newType').value });
+            allEvents[addingDayIndex].items.sort((a,b) => a.time.localeCompare(b.time));
+            saveData(); closeModal('addModal'); renderInterface();
+        }
+
+        // 分享與匯入功能
+        function openShareModal() {
+            document.getElementById('shareModal').style.display = 'flex';
+            switchShareTab('export'); // 預設開啟匯出
+            generateExportCode();
+        }
+        function switchShareTab(tab) {
+            document.getElementById('tabExport').className = `share-tab ${tab==='export'?'active':''}`;
+            document.getElementById('tabImport').className = `share-tab ${tab==='import'?'active':''}`;
+            document.getElementById('viewExport').style.display = tab==='export'?'block':'none';
+            document.getElementById('viewImport').style.display = tab==='import'?'block':'none';
+        }
+        function generateExportCode() {
+            // 收集所有資料：行程資料 + 所有筆記
+            const notes = {};
+            Object.keys(localStorage).forEach(key => {
+                if(key.startsWith('note_')) notes[key] = localStorage.getItem(key);
+            });
+            const payload = { events: allEvents, notes: notes };
+            // 轉成 Base64 讓它看起來像代碼
+            const json = JSON.stringify(payload);
+            const code = btoa(unescape(encodeURIComponent(json)));
+            document.getElementById('exportText').value = code;
+        }
+        function copyExportCode() {
+            const textarea = document.getElementById('exportText');
+            textarea.select();
+            document.execCommand('copy');
+            alert('已複製！傳送給朋友，請他點選「匯入」並貼上此代碼。');
+        }
+        function executeImport() {
+            const code = document.getElementById('importText').value.trim();
+            if(!code) return alert('請貼上代碼');
+            try {
+                const json = decodeURIComponent(escape(atob(code)));
+                const data = JSON.parse(json);
+                if(confirm('警告：匯入將會覆蓋你手機上目前的資料，確定嗎？')) {
+                    // 1. 覆蓋行程
+                    allEvents = data.events;
+                    localStorage.setItem('trip_data_v4', JSON.stringify(allEvents));
+                    // 2. 覆蓋筆記
+                    // 先清除舊筆記
+                    Object.keys(localStorage).forEach(key => { if(key.startsWith('note_')) localStorage.removeItem(key); });
+                    // 寫入新筆記
+                    for(const [key, value] of Object.entries(data.notes)) {
+                        localStorage.setItem(key, value);
+                    }
+                    alert('匯入成功！');
+                    location.reload();
+                }
+            } catch(e) {
+                alert('代碼格式錯誤，請確認是否複製完整。');
+            }
+        }
+
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+        function resetAll() { if(confirm("確定重置？你的新增資料將消失。")) { localStorage.clear(); location.reload(); } }
+        function autoJumpToToday() {
+            const diffDays = Math.ceil((new Date() - new Date(START_DATE_STR)) / (86400000));
+            if(diffDays >= 0 && diffDays < allEvents.length) switchDay(diffDays);
+        }
+    </script>
+</body>
+</html>
+    
+  </body>
+  
+</html>
